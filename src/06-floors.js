@@ -175,10 +175,13 @@ if(own){g.fillStyle='#4f8';g.fillRect(x+16,y+6,6,3)}
 if(pap){g.save();g.translate(x+17,y+12);g.rotate(t*2);g.fillStyle=hx(c,.5+.5*fl);for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.fillRect(-1,-6,2,3)}g.beginPath();g.arc(0,0,4,0,7);g.fill();g.fillStyle='#1b1e21';g.beginPath();g.arc(0,0,1.6,0,7);g.fill();g.restore()}}
 ITM.forEach(it=>{if(it.t=='wall')it.sk=it.w});
 const ik=it=>it.t=='wall'?it.sk:it.t=='perk'?it.k:it.t=='door'?null:it.t;
-function faces3(list,hh,wc){const sx=-hh*.3,sy=-hh,fc=MAPS[S.mp||0].fc,zm=S.zm||1,m=40+hh,x0=(S.cx||0)-m,y0=(S.cy||0)-m,x1=(S.cx||0)+W/zm+m,y1=(S.cy||0)+H/zm+m,vis=[];for(const q of list){const a=q[0],b=q[1];if(a+q[2]<x0||a>x1||b+q[3]<y0||b>y1)continue;vis.push(q)}if(!vis.length)return;
-const F=(a,b,w,h)=>{g.moveTo(a,b+h);g.lineTo(a+w,b+h);g.lineTo(a+w+sx,b+h+sy);g.lineTo(a+sx,b+h+sy);g.closePath()},R=(a,b,w,h)=>{g.moveTo(a+w+sx,b+sy);g.lineTo(a+w+sx,b+h+sy);g.lineTo(a+w,b+h);g.lineTo(a+w,b);g.closePath()};
-if(wc){for(const[a,b,w,h,c]of vis){g.fillStyle=c||'#7a5a30';g.beginPath();F(a,b,w,h);R(a,b,w,h);g.fill()}}else{g.fillStyle=fc;g.beginPath();for(const[a,b,w,h]of vis){F(a,b,w,h);R(a,b,w,h)}g.fill()}
-g.fillStyle='rgba(0,0,0,.42)';g.beginPath();for(const[a,b,w,h]of vis)F(a,b,w,h);g.fill();g.fillStyle='rgba(0,0,0,.22)';g.beginPath();for(const[a,b,w,h]of vis)R(a,b,w,h);g.fill()}
+// Wall faces never change per level: bake once into a canvas (offset 30,30 like buildWalls) instead of re-filling every frame
+function bakeFaces(){const c=document.createElement('canvas');c.width=WW+60;c.height=WH+60;const x=c.getContext('2d');x.translate(30,30);faces3(walls.concat(pil),12,0,x);return c}
+function buildWallsF(mp){const c=buildWalls(mp);c.fc=bakeFaces();return c}
+function faces3(list,hh,wc,cx){const G=cx||g,sx=-hh*.3,sy=-hh,fc=MAPS[S.mp||0].fc,zm=S.zm||1,m=40+hh,x0=(S.cx||0)-m,y0=(S.cy||0)-m,x1=(S.cx||0)+W/zm+m,y1=(S.cy||0)+H/zm+m,vis=[];for(const q of list){const a=q[0],b=q[1];if(!cx&&(a+q[2]<x0||a>x1||b+q[3]<y0||b>y1))continue;vis.push(q)}if(!vis.length)return;
+const F=(a,b,w,h)=>{G.moveTo(a,b+h);G.lineTo(a+w,b+h);G.lineTo(a+w+sx,b+h+sy);G.lineTo(a+sx,b+h+sy);G.closePath()},R=(a,b,w,h)=>{G.moveTo(a+w+sx,b+sy);G.lineTo(a+w+sx,b+h+sy);G.lineTo(a+w,b+h);G.lineTo(a+w,b);G.closePath()};
+if(wc){for(const[a,b,w,h,c]of vis){G.fillStyle=c||'#7a5a30';G.beginPath();F(a,b,w,h);R(a,b,w,h);G.fill()}}else{G.fillStyle=fc;G.beginPath();for(const[a,b,w,h]of vis){F(a,b,w,h);R(a,b,w,h)}G.fill()}
+G.fillStyle='rgba(0,0,0,.42)';G.beginPath();for(const[a,b,w,h]of vis)F(a,b,w,h);G.fill();G.fillStyle='rgba(0,0,0,.22)';G.beginPath();for(const[a,b,w,h]of vis)R(a,b,w,h);G.fill()}
 let SETFP=0,PZPREV='';
 function applyBr(){try{cv.style.filter=SET.br==100?'':'brightness('+SET.br/100+')'}catch(e){}}applyBr();
 function qPreset(q){SET.q=q;Object.assign(SET,[{lit:0,d3:0,grn:0,shl:0,dn:0,rq:1,cap:60},{lit:1,d3:0,grn:0,shl:1,dn:1,rq:1.5,cap:60},{lit:1,d3:1,grn:1,shl:1,dn:1,rq:2,cap:0},{lit:1,d3:1,grn:1,shl:1,dn:1,rq:2,cap:0}][q])}
