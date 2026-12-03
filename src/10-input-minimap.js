@@ -119,6 +119,7 @@ function mmHit(x,y){return !!MMR&&SET.mm!=2&&state=='play'&&x>MMR[0]&&x<MMR[0]+M
 function mmDims(){let a=1.9;try{if(WW>0&&WH>0)a=WW/WH}catch(e){}const pd=IM=='pad',mw=pd?Math.min(150,W*.2):Math.min(104,W*.15),mh=pd?Math.min(96,H*.25):Math.min(66,H*.17);let w=mw,h=w/a;if(h>mh){h=mh;w=h*a}return[w,h]}
 function mmCycle(){SET.mm=SET.mm==2?0:(SET.mm|0)+1;sv();if(window.layoutTB)layoutTB()}
 function mmFlags(){const M2=MAPS[S.mp],n=M2.rooms.length,seen=new Array(n).fill(0),st=M2.rooms.findIndex(([x,y,w,h])=>M2.sp[0]>=x&&M2.sp[0]<=x+w&&M2.sp[1]>=y&&M2.sp[1]<=y+h),q=[st];seen[st]=1;while(q.length){const c=q.pop();for(const[a,b,d]of M2.adj){if(d>=0&&!doors[d].open)continue;const o=a==c?b:b==c?a:-1;if(o>=0&&!seen[o]){seen[o]=1;q.push(o)}}}return seen}
+const MMC={k:'',c:null};
 function drawMini(){if(!S||SET.mm==2){MMR=null;return}const M2=MAPS[S.mp],big=SET.mm==1,p=S.p,up=LV==1&&M2.u;
 const tc=IM=='touch',md=!big&&(tc||H<600||W<1000)?mmDims():null,maxW=big?W*.74:(md?md[0]:Math.min(250,W*.3)),maxH=big?H*.66:(md?md[1]:Math.min(190,H*.3)),k=Math.min(maxW/WW,maxH/WH),w=WW*k,h=WH*k,x=big?(W-w)/2:(md?W-w-20-SAI.r:W-w-14),y=big?(H-h)/2+8:(md?16+SAI.t:14),X=v=>x+v*k,Y=v=>y+v*k,t=S.tm;
 MMR=[x-8,y-(big?34:8),w+16,h+(big?64:16)];
@@ -127,8 +128,7 @@ g.beginPath();g.rect(x,y,w,h);g.clip();
 const fl=up?null:mmFlags(),rmAt=(px,py)=>up?-1:M2.rooms.findIndex(([a,b,c,d])=>px>=a&&px<=a+c&&py>=b&&py<=b+d);
 if(up){const R=M2.u.r;g.fillStyle='rgba(120,140,190,.28)';g.fillRect(X(R[0]),Y(R[1]),R[2]*k,R[3]*k)}
 else M2.rooms.forEach((R,i)=>{const pt=M2.pt[R[5]|0][1];if(fl[i]){g.fillStyle=pt;g.globalAlpha=.9;g.fillRect(X(R[0]),Y(R[1]),R[2]*k,R[3]*k);g.globalAlpha=.22;g.fillStyle='#fff';g.fillRect(X(R[0]),Y(R[1]),R[2]*k,R[3]*k);g.globalAlpha=1}else{g.fillStyle='rgba(255,255,255,.035)';g.fillRect(X(R[0]),Y(R[1]),R[2]*k,R[3]*k)}});
-g.fillStyle='rgba(0,0,0,.35)';for(const c of crt)g.fillRect(X(c[0]),Y(c[1]),c[2]*k,c[3]*k);for(const c of pil)g.fillRect(X(c[0]),Y(c[1]),c[2]*k,c[3]*k);
-g.fillStyle='rgba(215,225,215,.85)';for(let i=4;i<walls.length;i++){const q=walls[i];g.fillRect(X(q[0]),Y(q[1]),Math.max(1.4,q[2]*k),Math.max(1.4,q[3]*k))}
+{const mk=S.mp+'|'+LV+'|'+Math.round(w)+'x'+Math.round(h)+'|'+crt.length+'|'+pil.length+'|'+walls.length+'|'+DPR;if(MMC.k!=mk){MMC.k=mk;const c=MMC.c||(MMC.c=document.createElement('canvas'));c.width=Math.ceil(w*DPR);c.height=Math.ceil(h*DPR);const q2=c.getContext('2d');q2.scale(DPR,DPR);q2.fillStyle='rgba(0,0,0,.35)';for(const c of crt)q2.fillRect(c[0]*k,c[1]*k,c[2]*k,c[3]*k);for(const c of pil)q2.fillRect(c[0]*k,c[1]*k,c[2]*k,c[3]*k);q2.fillStyle='rgba(215,225,215,.85)';for(let i=4;i<walls.length;i++){const q=walls[i];q2.fillRect(q[0]*k,q[1]*k,Math.max(1.4,q[2]*k),Math.max(1.4,q[3]*k))}}g.drawImage(MMC.c,x,y,w,h)}
 if(!up){let best=-1,bc=1e9;doors.forEach((d,i)=>{if(d.open)return;const a=M2.adj.find(q=>q[2]==i),ok=a&&(fl[a[0]]||fl[a[1]]),it=ITM.find(q=>q.t=='door'&&q.d==d);if(ok&&it&&it.c<bc){bc=it.c;best=i}g.fillStyle=ok?'#ff9a2a':'#7a5a3a';g.fillRect(X(d.x)-1,Y(d.y)-1,Math.max(3,d.w*k)+2,Math.max(3,d.h*k)+2);if(ok&&big&&it){g.fillStyle=prcol(it.c);g.font='bold 10px system-ui';g.textAlign='center';g.fillText('$'+it.c,X(d.x+d.w/2),Y(d.y)-4)}});
 if(best>=0){const d=doors[best];g.strokeStyle='rgba(255,210,90,'+(.5+.5*Math.sin(t*5))+')';g.lineWidth=2;g.beginPath();g.arc(X(d.x+d.w/2),Y(d.y+d.h/2),7+2*Math.sin(t*5),0,7);g.stroke()}}
 g.textAlign='center';for(const it of ITM){if((it.lv|0)!=LV||it.t=='door')continue;if(!up&&!fl[rmAt(it.x,it.y)])continue;const ix=X(it.x),iy=Y(it.y);

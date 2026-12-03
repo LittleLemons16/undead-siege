@@ -566,9 +566,10 @@ let LC2=null,lg2=null;function liteLight(cx,cy,z,p){if(S.pw){const sx=(p.x-cx)*z
  const R=540*z;for(const[wd,al]of[[.5,.4],[.34,.45],[.2,.5]]){gr=x.createRadialGradient(u,v,18*z,u,v,R);gr.addColorStop(0,'rgba(0,0,0,'+al+')');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.beginPath();x.moveTo(u,v);x.arc(u,v,R,S.ang-wd,S.ang+wd);x.closePath();x.fill()}
  if(S.fl>0){gr=x.createRadialGradient(u+Math.cos(S.ang)*30*z,v+Math.sin(S.ang)*30*z,0,u,v,180*z);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(u-200*z,v-200*z,400*z,400*z)}
  x.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;g.drawImage(LC2,0,0,W,H)}
+const HGR=new Map();
 function lightPass(cx,cy,z,p){if(!LC){LC=document.createElement('canvas');lg=LC.getContext('2d')}const lw=Math.ceil(W*LS),lh=Math.ceil(H*LS);if(LC.width!=lw||LC.height!=lh){LC.width=lw;LC.height=lh}
 lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.fillStyle='rgba('+MAPS[S.mp||0].dk+','+(S.pw?((S.pwt||0)<1.6?(Math.sin((S.pwt||0)*38)>.1?.06:.8):.06):.82)+')';lg.fillRect(0,0,lw,lh);lg.setTransform(LS,0,0,LS,0,0);lg.globalCompositeOperation='destination-out';
-const T=(x,y)=>[(x-cx)*z,(y-cy)*z],hole=(x,y,r,a)=>{const[u,v]=T(x,y),R=r*z,gr=lg.createRadialGradient(u,v,0,u,v,R);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');lg.fillStyle=gr;lg.fillRect(u-R,v-R,R*2,R*2)};
+const T=(x,y)=>[(x-cx)*z,(y-cy)*z],hole=(x,y,r,a)=>{const[u,v]=T(x,y),R=r*z;if(u+R<0||u-R>W||v+R<0||v-R>H)return;const k=R+'|'+a;let gr=HGR.get(k);if(!gr){if(HGR.size>150)HGR.clear();gr=lg.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');HGR.set(k,gr)}lg.save();lg.translate(u,v);lg.fillStyle=gr;lg.fillRect(-R,-R,R*2,R*2);lg.restore()};
 hole(p.x,p.y,190,.8);for(const[x,y]of LM)hole(x,y,S.pw?360:200,S.pw?.95:.6);for(const it of ITM)if((it.lv|0)==LV&&!(it.t=='door'&&it.d.open)){const mc=it.t=='perk'||it.t=='pap';hole(it.x,it.y,mc?(S.pw?190:140):70,mc?.8:.45)}
 for(const d of S.dr)hole(d.x,d.y,60,.8);for(const q of S.gl)hole(q.x,q.y,50,.5);for(const e of S.ex)hole(e.x,e.y,260,.95);for(const q of S.ac)hole(q.x,q.y,45,.7);
 if(S.fl>0)hole(p.x+Math.cos(S.ang)*30,p.y+Math.sin(S.ang)*30,120,.22);
