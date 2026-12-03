@@ -32,3 +32,9 @@ Plain HTML/JS canvas game, no framework. Deployed as static files (GitHub Pages)
 
 To find something inside a file, grep within that one file (e.g. `grep -n "function frStart" src/*.js`), not the repo.
 Note: all `src` files share one global scope after build (function hoisting across files works only because they're concatenated).
+
+## Rules for saving usage
+- Edit only the file/function asked about; use Edit, don't reprint whole files.
+- Never read `js/game.js` (generated) or `index.html` fully; find code with `grep -n "name" src/<file>.js`.
+- One change at a time, commit after each working change.
+- Game data (gun stats `GKIT`/`GSPEC`, zombie HP `ZHP`, `MAPS`, `ITM`) lives inline in `src/` files above; no JSON config yet.
